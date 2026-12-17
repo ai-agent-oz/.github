@@ -67,7 +67,7 @@ jobs:
           if [ -n "$EXTRA_FILES" ]; then
             while IFS= read -r f; do
               [ -n "$f" ] && files+=("$f")
-            done < <(printf '%s\n' "$EXTRA_FILES" | tr ' ' '\n')
+            done < <(printf '%s\n' "$EXTRA_FILES" | tr '[:blank:]' '\n')
           fi
 
           if [ "${#files[@]}" -eq 0 ]; then

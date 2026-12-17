@@ -17,7 +17,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    # For stricter supply-chain pinning, replace @v1.0.0 with the full 40-char commit SHA + "# v1.0.0" comment.
-    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@v1.0.0
+    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@1ac5c00beaa0d5f6db10de319eba4db50a87e8fb # v1.0.0
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
