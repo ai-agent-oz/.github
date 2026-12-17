@@ -1,0 +1,23 @@
+name: Gitleaks
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: gitleaks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gitleaks:
+    permissions:
+      contents: read
+      pull-requests: write
+    # For stricter supply-chain pinning, replace @v1.0.0 with the full 40-char commit SHA + "# v1.0.0" comment.
+    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@v1.0.0
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

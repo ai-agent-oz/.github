@@ -1,0 +1,55 @@
+name: Reusable Gitleaks Scan
+
+on:
+  workflow_call:
+    inputs:
+      gitleaks_version:
+        description: "Gitleaks CLI version used by gitleaks-action"
+        required: false
+        type: string
+        default: "8.30.1"
+      enable_comments:
+        description: "Post PR review comments when leaks are detected"
+        required: false
+        type: boolean
+        default: true
+      enable_upload_artifact:
+        description: "Upload results.sarif artifact on scan"
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      GITLEAKS_LICENSE:
+        description: "Gitleaks organization license key (required for organization repositories)"
+        required: false
+
+permissions: {}
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect .gitleaks.toml
+        run: |
+          if [ -f .gitleaks.toml ]; then
+            echo "GITLEAKS_CONFIG=.gitleaks.toml" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run Gitleaks Action
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_VERSION: ${{ inputs.gitleaks_version }}
+          GITLEAKS_ENABLE_COMMENTS: ${{ inputs.enable_comments }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: ${{ inputs.enable_upload_artifact }}

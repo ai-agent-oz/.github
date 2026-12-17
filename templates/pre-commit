@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Error: gitleaks is not installed or not on PATH. Install it from https://github.com/gitleaks/gitleaks#installing" >&2
+  exit 1
+fi
+
+if [ -f .gitleaks.toml ]; then
+  exec gitleaks git --pre-commit --staged --config=.gitleaks.toml --redact --verbose --no-banner
+else
+  exec gitleaks git --pre-commit --staged --redact --verbose --no-banner
+fi

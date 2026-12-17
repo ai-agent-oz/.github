@@ -1,0 +1,102 @@
+name: Reusable Shell Lint
+
+on:
+  workflow_call:
+    inputs:
+      require_bin_sh:
+        description: "Require exact #!/bin/sh shebang (strict mode for Alpine/BusyBox targets)"
+        required: false
+        type: boolean
+        default: false
+      include_githooks:
+        description: "Also lint files in .githooks/ (excluding *.sample and *.md)"
+        required: false
+        type: boolean
+        default: true
+      exclude_dir:
+        description: "Optional top-level directory name to skip (e.g. .archive)"
+        required: false
+        type: string
+        default: ".archive"
+      extra_files:
+        description: "Optional whitespace- or newline-separated extra POSIX shell files to lint"
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  shell-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint POSIX shell scripts
+        env:
+          REQUIRE_BIN_SH: ${{ inputs.require_bin_sh }}
+          INCLUDE_GITHOOKS: ${{ inputs.include_githooks }}
+          EXCLUDE_DIR: ${{ inputs.exclude_dir }}
+          EXTRA_FILES: ${{ inputs.extra_files }}
+        run: |
+          set -euo pipefail
+
+          files=()
+
+          find_args=(. \( -path './.git' -o -path './node_modules' \))
+          if [ -n "$EXCLUDE_DIR" ]; then
+            find_args=(. \( -path './.git' -o -path './node_modules' -o -path "./${EXCLUDE_DIR}" \))
+          fi
+
+          while IFS= read -r -d '' f; do
+            files+=("$f")
+          done < <(find "${find_args[@]}" -prune -o -type f -name '*.sh' -print0 | sort -z)
+
+          if [ "$INCLUDE_GITHOOKS" = "true" ] && [ -d .githooks ]; then
+            while IFS= read -r -d '' f; do
+              files+=("$f")
+            done < <(find .githooks -maxdepth 1 -type f ! -name '*.sample' ! -name '*.md' -print0 | sort -z)
+          fi
+
+          if [ -n "$EXTRA_FILES" ]; then
+            while IFS= read -r f; do
+              [ -n "$f" ] && files+=("$f")
+            done < <(printf '%s\n' "$EXTRA_FILES" | tr ' ' '\n')
+          fi
+
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No POSIX shell files found."
+            exit 0
+          fi
+
+          for f in "${files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: File not found: $f"
+              exit 1
+            fi
+            echo "Checking $f ..."
+            if grep -q $'\r' "$f"; then
+              echo "ERROR: $f contains CRLF (\r) line endings."
+              exit 1
+            fi
+            first_line=$(head -n 1 "$f")
+            if [ "$REQUIRE_BIN_SH" = "true" ]; then
+              if [ "$first_line" != "#!/bin/sh" ]; then
+                echo "ERROR: $f must start with '#!/bin/sh' (found: '$first_line')."
+                exit 1
+              fi
+            else
+              if [ "$first_line" != "#!/bin/sh" ] && [ "$first_line" != "#!/usr/bin/env sh" ]; then
+                echo "ERROR: $f must start with '#!/bin/sh' or '#!/usr/bin/env sh' (found: '$first_line')."
+                exit 1
+              fi
+            fi
+            sh -n "$f"
+            shellcheck -s sh "$f"
+          done

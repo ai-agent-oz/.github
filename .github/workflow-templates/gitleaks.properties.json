@@ -1,0 +1,5 @@
+{
+  "name": "Gitleaks Secret Scan",
+  "description": "Scan commits and pull requests for hardcoded secrets using the organization reusable Gitleaks workflow.",
+  "categories": ["Security"]
+}
