@@ -39,12 +39,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect .gitleaks.toml
-        run: |
-          if [ -f .gitleaks.toml ]; then
-            echo "GITLEAKS_CONFIG=.gitleaks.toml" >> "$GITHUB_ENV"
-          fi
-
       - name: Run Gitleaks Action
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:

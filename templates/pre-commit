@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/bin/sh
 set -eu
 
 if ! command -v gitleaks >/dev/null 2>&1; then
@@ -6,8 +6,4 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ -f .gitleaks.toml ]; then
-  exec gitleaks git --pre-commit --staged --config=.gitleaks.toml --redact --verbose --no-banner
-else
-  exec gitleaks git --pre-commit --staged --redact --verbose --no-banner
-fi
+exec gitleaks git --pre-commit --staged --redact --verbose --no-banner

@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@<v1.0.0-commit-sha> # v1.0.0
+    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@1ac5c00beaa0d5f6db10de319eba4db50a87e8fb # v1.0.0
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 ```
@@ -38,7 +38,7 @@ jobs:
 | Input / Secret | Default | Description |
 | --- | --- | --- |
 | `gitleaks_version` | `"8.30.1"` | Gitleaks CLI version executed by `gitleaks-action` |
-| `enable_comments` | `true` | Post PR review comments when leaks are found |
+| `enable_comments` | `true` | Post PR review comments when leaks are found (callers must still grant `pull-requests: write`) |
 | `enable_upload_artifact` | `true` | Upload `results.sarif` artifact |
 | `GITLEAKS_LICENSE` *(secret)* | *(optional)* | Required for organization repositories; omit for personal accounts |
 
@@ -51,7 +51,7 @@ jobs:
   shell-lint:
     permissions:
       contents: read
-    uses: ai-agent-oz/.github/.github/workflows/reusable-shell-lint.yml@<v1.0.0-commit-sha> # v1.0.0
+    uses: ai-agent-oz/.github/.github/workflows/reusable-shell-lint.yml@1ac5c00beaa0d5f6db10de319eba4db50a87e8fb # v1.0.0
     with:
       require_bin_sh: false   # set true for strict #!/bin/sh (e.g. Alpine BusyBox)
       include_githooks: true
