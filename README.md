@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@1ac5c00beaa0d5f6db10de319eba4db50a87e8fb # v1.0.0
+    uses: ai-agent-oz/.github/.github/workflows/reusable-gitleaks.yml@812dfc850222ca964c22815cbd07d8d4140d0853 # v1.0.1
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 ```
@@ -51,7 +51,7 @@ jobs:
   shell-lint:
     permissions:
       contents: read
-    uses: ai-agent-oz/.github/.github/workflows/reusable-shell-lint.yml@1ac5c00beaa0d5f6db10de319eba4db50a87e8fb # v1.0.0
+    uses: ai-agent-oz/.github/.github/workflows/reusable-shell-lint.yml@812dfc850222ca964c22815cbd07d8d4140d0853 # v1.0.1
     with:
       require_bin_sh: false   # set true for strict #!/bin/sh (e.g. Alpine BusyBox)
       include_githooks: true
